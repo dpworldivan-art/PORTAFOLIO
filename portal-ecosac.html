@@ -133,6 +133,8 @@ tr:last-child td{border-bottom:0}
 }
 </style>
 <style>
+.shot{display:block;height:auto;max-width:100%;margin:0 auto;border:1px solid var(--line)}.shot.cel{width:300px;border-radius:22px}.shot.lap{width:100%;border-radius:8px}
+.vid{display:block;width:min(100%,320px);height:auto;margin:18px auto 0;border-radius:18px;border:1px solid var(--line);background:#000}
 .back{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;margin-bottom:18px}.back:hover{color:var(--fg)}
 html{background:var(--bg)}body{margin:0}
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
@@ -172,13 +174,13 @@ html{background:var(--bg)}body{margin:0}
   <header>
     <div class="eyebrow">Portafolio · Iván Flores Morales</div>
     <h1 style="margin-top:12px">Portal de validación para proveedores</h1>
-    <p class="lead">Portal web donde los proveedores de transporte de personal validan su programación y verifican la lectura de QR de sus unidades, antes de que el viaje se liquide.</p>
+    <p class="lead">Portal web donde los proveedores de transporte de personal revisan su programación antes del viaje y validan las lecturas de QR que sustentan su liquidación.</p>
     <p style="margin-top:14px"><span class="chip">En implementación</span></p>
     <dl class="meta">
       <div><dt>Empresa</dt><dd>ECOSAC</dd></div>
-      <div><dt>Mi rol</dt><dd>Requerimientos, reglas y desarrollo</dd></div>
-      <div><dt>Herramientas</dt><dd>Google Apps Script, Google Sheets</dd></div>
-      <div><dt>Quiénes lo usan</dt><dd>Proveedores de transporte de personal y Coordinación</dd></div>
+      <div><dt>Mi rol</dt><dd>Requerimientos, reglas, desarrollo con apoyo de IA y capacitación</dd></div>
+      <div><dt>Herramientas</dt><dd>HTML y JavaScript, Google Apps Script, Google Sheets, Python en Google Colab, GitHub Pages</dd></div>
+      <div><dt>Quiénes lo usan</dt><dd>Proveedores de transporte de personal y el área de Transporte</dd></div>
     </dl>
   </header>
 
@@ -187,16 +189,22 @@ html{background:var(--bg)}body{margin:0}
     <div class="cols">
       <div>
         <div class="k">Problema</div>
-        <p>ECOSAC coordina el transporte de personal con decenas de proveedores. La programación cambia todo el tiempo y no había una confirmación clara de qué unidades salían. Además, la liquidación por el sistema IBAO exige que cada viaje tenga lectura de QR al ingreso y a la salida, y eso solo es posible si la programación es correcta.</p>
+        <p>El sistema IBAO registra cada viaje leyendo el QR de la unidad y de los pasajeros en la tranquera. Si la unidad no está programada, no aparece en el equipo de lectura y el ingreso se demora. Y si falta una lectura, el viaje puede quedar fuera de la liquidación.</p>
       </div>
       <div>
         <div class="k">Solución</div>
-        <p>Un portal donde cada proveedor entra con su RUC, ve su programación, la marca Conforme o Disconforme y consulta qué viajes ya tienen el QR leído. Coordinación ve quién validó y quién falta. Ya fue presentado y lo usan proveedores, mientras avanza su implementación. La lógica queda documentada para llevarla al sistema interno de la empresa.</p>
+        <p>Un portal donde cada proveedor entra con su RUC y clave, revisa la programación de hoy y mañana, y confirma u observa. Después ve sus viajes lecturados de la semana y marca cada día como Conforme o lo observa. El área tiene su propia vista para hacer seguimiento.</p>
       </div>
     </div>
-    <div class="apply" style="margin-top:22px">
-      <div class="k">Contexto</div>
-      <p>La meta de ECOSAC es liquidar todo por IBAO. Mientras se completa esa transición, este portal es una propuesta para mejorar el proceso actual y evitar más errores y retrocesos.</p>
+  </section>
+
+  <section>
+    <h2>Cómo funciona</h2>
+    <div class="flow">
+      <div class="step"><div class="t">1</div><p>La programación y las lecturas se cargan desde Excel y un proceso en Google Colab actualiza el portal.</p></div>
+      <div class="step"><div class="t">2</div><p>Antes del viaje, el proveedor revisa placa, ruta, capacidad y centro de costo, y reporta cambios o errores.</p></div>
+      <div class="step"><div class="t">3</div><p>En la tranquera se leen los QR al ingreso y a la salida.</p></div>
+      <div class="step"><div class="t">4</div><p>El proveedor valida su semana. Lunes y martes todavía puede responder por la semana anterior.</p></div>
     </div>
   </section>
 
@@ -204,131 +212,54 @@ html{background:var(--bg)}body{margin:0}
     <h2>Las pantallas</h2>
 
     <article class="view">
-      <div class="view-head">
-        <span class="chip">Proveedor · celular</span>
-        <h3>Mi programación</h3>
-        <p class="q">¿Qué unidades salen mañana y están correctas?</p>
-      </div>
+      <div class="view-head"><span class="chip">Proveedor · celular</span><h3>Mi programación</h3><p class="q">¿Mis unidades están bien programadas para mañana?</p></div>
       <div class="view-body">
-        <div class="mock">
-          <div class="mock-label">Ejemplo</div>
-          <div class="phone">
-            <div class="bar"><b>Mi programación</b><span>Mar 21/10</span></div>
-            <div class="close">Cierra hoy a las 22:00</div>
-            <div class="trip">
-              <div class="r"><b>Ruta Norte 1</b><span>Ida</span></div>
-              <div class="m">05:30 · A1B-234</div>
-              <div class="btnrow"><div class="btn on-ok">Conforme</div><div class="btn">Disconforme</div></div>
-            </div>
-            <div class="trip">
-              <div class="r"><b>Ruta Norte 2</b><span>Ida</span></div>
-              <div class="m">05:30 · C3D-567</div>
-              <div class="btnrow"><div class="btn">Conforme</div><div class="btn on-bad">Disconforme</div></div>
-              <div class="why">Motivo: la unidad está en mantenimiento.</div>
-            </div>
-            <div class="trip">
-              <div class="r"><b>Ruta Sur 1</b><span>Vuelta</span></div>
-              <div class="m">17:30 · E5F-890</div>
-              <div class="btnrow"><div class="btn">Conforme</div><div class="btn">Disconforme</div></div>
-            </div>
-            <div class="send">Enviar resumen por WhatsApp</div>
-          </div>
-        </div>
-        <div class="side">
-          <h4>Cómo se usa</h4>
-          <ul>
-            <li>Entra por celular con su RUC y una clave que entrega ECOSAC. Se bloquea tras 5 intentos y cada ingreso queda registrado.</li>
-            <li>Marca cada viaje y, si no está de acuerdo, escribe el motivo.</li>
-            <li>Puede enviar el resumen a la persona encargada por WhatsApp y las respuestas quedan guardadas.</li>
-          </ul>
-        </div>
+        <div class="mock"><div class="mock-label">Pantalla real con datos de ejemplo</div><img class="shot cel" src="img/portal-prog.jpg" width="390" height="780" alt="Pantalla Mi programación con dos unidades y botones para confirmar u observar" loading="lazy"></div>
+        <div class="side"><h4>Qué permite</h4><ul><li>Ve solo sus unidades, con ruta, turno, capacidad y centro de costo.</li><li>Confirma que todo está bien o escribe una observación.</li><li>Desde sus unidades registra conductores, observa capacidad y solicita añadir una unidad.</li></ul></div>
       </div>
     </article>
 
     <article class="view">
-      <div class="view-head">
-        <span class="chip">Proveedor · celular</span>
-        <h3>Resumen de la semana</h3>
-        <p class="q">¿Qué viajes se hicieron y cuáles tienen el QR leído?</p>
-      </div>
+      <div class="view-head"><span class="chip">Proveedor · celular</span><h3>Resumen semanal</h3><p class="q">¿Qué viajes tienen lectura y cuál está incompleto?</p></div>
       <div class="view-body">
-        <div class="mock">
-          <div class="mock-label">Ejemplo · lectura de QR por placa (I = ida, V = vuelta)</div>
-          <div class="scroll">
-            <table>
-              <thead><tr><th>Placa</th><th class="n">Lun</th><th class="n">Mar</th><th class="n">Mié</th><th class="n">Jue</th><th class="n">Vie</th></tr></thead>
-              <tbody>
-                <tr><td class="num">A1B-234</td><td class="ck"><span class="yes">I ✓</span> <span class="yes">V ✓</span></td><td class="ck"><span class="yes">I ✓</span> <span class="yes">V ✓</span></td><td class="ck"><span class="yes">I ✓</span> <span class="no">V ✗</span></td><td class="ck"><span class="yes">I ✓</span> <span class="yes">V ✓</span></td><td class="ck"><span class="na">I –</span> <span class="na">V –</span></td></tr>
-                <tr><td class="num">C3D-567</td><td class="ck"><span class="yes">I ✓</span> <span class="yes">V ✓</span></td><td class="ck"><span class="no">I ✗</span> <span class="no">V ✗</span></td><td class="ck"><span class="yes">I ✓</span> <span class="yes">V ✓</span></td><td class="ck"><span class="yes">I ✓</span> <span class="yes">V ✓</span></td><td class="ck"><span class="na">I –</span> <span class="na">V –</span></td></tr>
-                <tr><td class="num">E5F-890</td><td class="ck"><span class="na">I –</span> <span class="na">V –</span></td><td class="ck"><span class="yes">I ✓</span> <span class="yes">V ✓</span></td><td class="ck"><span class="yes">I ✓</span> <span class="yes">V ✓</span></td><td class="ck"><span class="yes">I ✓</span> <span class="no">V ✗</span></td><td class="ck"><span class="na">I –</span> <span class="na">V –</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="side">
-          <h4>Cómo se usa</h4>
-          <ul>
-            <li>Muestra por placa y por día si el QR se leyó al ingreso y a la salida, que es lo que pide la liquidación.</li>
-            <li>El proveedor ve de inmediato qué viajes le faltan y puede subir su parte diario como respaldo.</li>
-            <li>Cada unidad tiene su QR para ver o descargar, y su conductor y teléfono registrados.</li>
-          </ul>
-        </div>
+        <div class="mock"><div class="mock-label">Pantalla real con datos de ejemplo</div><img class="shot cel" src="img/portal-semana.jpg" width="390" height="780" alt="Resumen semanal con lecturas de ida y salida por placa y botones Conforme y Observar" loading="lazy"></div>
+        <div class="side"><h4>Qué permite</h4><ul><li>Muestra los viajes con lectura y marca la que falta.</li><li>Cada día se responde como Conforme u Observar, y la observación se puede enviar por WhatsApp.</li><li>Permite filtrar los incompletos y buscar por placa.</li></ul></div>
       </div>
     </article>
 
     <article class="view">
-      <div class="view-head">
-        <span class="chip">Coordinación · laptop</span>
-        <h3>Seguimiento de validación</h3>
-        <p class="q">¿Quién ya validó y a quién hay que escribirle?</p>
-      </div>
+      <div class="view-head"><span class="chip">Área de Transporte · laptop</span><h3>Vista del área</h3><p class="q">¿Cómo va la lectura por proveedor?</p></div>
       <div class="view-body">
-        <div class="mock">
-          <div class="tiles">
-            <div class="tile"><b>3 de 6</b><span>proveedores validaron</span></div>
-            <div class="tile"><b>67 %</b><span>viajes validados</span></div>
-          </div>
-          <div class="mock-label">Ejemplo · programación de mañana</div>
-          <div class="scroll">
-            <table>
-              <thead><tr><th>Proveedor</th><th class="n">Viajes</th><th class="n">Validados</th><th class="n">%</th><th>Estado</th><th>Acción</th></tr></thead>
-              <tbody>
-                <tr><td>Transportes Alfa S.A.C.</td><td class="n num">12</td><td class="n num">12</td><td class="n num">100</td><td><span class="pill p-ok">Validó</span></td><td></td></tr>
-                <tr><td>Transportes Gamma S.A.C.</td><td class="n num">8</td><td class="n num">8</td><td class="n num">100</td><td><span class="pill p-ok">Validó</span></td><td></td></tr>
-                <tr><td>Transportes Eta E.I.R.L.</td><td class="n num">4</td><td class="n num">4</td><td class="n num">100</td><td><span class="pill p-ok">Validó</span></td><td></td></tr>
-                <tr><td>Transportes Delta S.A.C.</td><td class="n num">9</td><td class="n num">6</td><td class="n num">67</td><td><span class="pill p-warn">Parcial</span></td><td><span class="remind">Recordar por WhatsApp</span></td></tr>
-                <tr><td>Transportes Kappa E.I.R.L.</td><td class="n num">7</td><td class="n num">0</td><td class="n num">0</td><td><span class="pill p-crit">Pendiente</span></td><td><span class="remind">Recordar por WhatsApp</span></td></tr>
-                <tr><td>Transportes Zeta E.I.R.L.</td><td class="n num">5</td><td class="n num">0</td><td class="n num">0</td><td><span class="pill p-crit">Pendiente</span></td><td><span class="remind">Recordar por WhatsApp</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="side">
-          <h4>Cómo se usa</h4>
-          <ul>
-            <li>Coordinación ve sin cruzar hojas a mano quién validó, quién falta y cuántos viajes quedan sin confirmar.</li>
-            <li>Desde ahí recuerda a los pendientes por WhatsApp, empezando por los que tienen más viajes.</li>
-            <li>Incluye lectura por proveedor, turno, sentido y tranquera, y la carga de la programación con alertas de errores antes de aplicarla.</li>
-          </ul>
-        </div>
+        <div class="mock"><div class="mock-label">Pantalla real con datos de ejemplo</div><img class="shot lap" src="img/portal-area.jpg" width="1366" height="768" alt="Vista del área con indicadores y tabla de viajes por proveedor" loading="lazy"></div>
+        <div class="side"><h4>Qué permite</h4><ul><li>Indicadores de viajes completos, parciales y sin lectura.</li><li>Detalle por proveedor, placa y ruta, con las observaciones y solicitudes recibidas.</li><li>Descarga de la información en CSV.</li></ul></div>
       </div>
     </article>
   </section>
 
   <section>
-    <h2>Estado y resultados</h2>
+    <h2>Lanzamiento y capacitación</h2>
+    <video class="vid" controls playsinline preload="none" poster="img/portal-video.jpg" width="720" height="1280"><source src="img/portal-video.mp4" type="video/mp4">Tu navegador no puede reproducir el video. <a href="img/portal-video.mp4">Descargarlo</a></video>
     <div class="result">
-      <div class="res"><h3>Adopción medible</h3><p>Cada ingreso queda registrado para medir cuántos proveedores lo usan. El primer día de convocatoria, 15 de 42 proveedores (36 %) ya habían validado su programación, y la implementación sigue en curso.</p></div>
-      <div class="res"><h3>Programación confirmada</h3><p>El proveedor confirma cada viaje, y los desacuerdos llegan con su motivo, en lugar de perderse en chats.</p></div>
-      <div class="res"><h3>Lógica documentada</h3><p>Las reglas y los flujos están escritos para que ECOSAC pueda llevarlos a su sistema interno.</p></div>
-    </div>
-    <div class="apply">
-      <div class="k">Aplicable al área de logística</div>
-      <p>Corresponsabilidad con el proveedor y seguimiento a la vista de quién falta, sin depender de cruzar hojas ni de mensajes sueltos.</p>
+      <div class="res"><h3>Video explicativo</h3><p>Un video vertical con voz y subtítulos sobre qué es IBAO, cómo ingresar, cómo revisar la programación y cómo observar un viaje.</p></div>
+      <div class="res"><h3>Material para proveedores</h3><p>Flyers paso a paso con capturas del portal y un instructivo corto.</p></div>
+      <div class="res"><h3>Personal de tranquera</h3><p>Flyers para vigilantes con el procedimiento de lectura y qué hacer ante imprevistos.</p></div>
     </div>
   </section>
 
-  <p class="note">Los nombres de proveedores, las placas y las cifras de las pantallas de ejemplo son ficticios. Conservan la estructura y la lógica del portal real.</p>
+  <section>
+    <h2>Estado</h2>
+    <div class="result">
+      <div class="res"><h3>Publicado</h3><p>El portal está en línea y en implementación con los proveedores.</p></div>
+      <div class="res"><h3>Validación con constancia</h3><p>Las conformidades y observaciones quedan guardadas, en lugar de perderse en chats.</p></div>
+      <div class="res"><h3>Cuidado de los datos</h3><p>Cada proveedor ve solo lo suyo y hay un borrador de política de datos y accesos para revisión legal.</p></div>
+    </div>
+    <div class="apply">
+      <div class="k">Aplicable al área de logística</div>
+      <p>Corresponsabilidad con el proveedor: revisa antes de operar y valida antes de liquidar, con seguimiento a la vista del área.</p>
+    </div>
+  </section>
+
+  <p class="note">Las capturas y el video usan nombres, placas y cifras ficticios. Muestran las pantallas y la lógica del portal real.</p>
 </div>
 </body>
 </html>
